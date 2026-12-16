@@ -42,6 +42,10 @@ Para dejar los datos como al principio (sin solicitudes): `npm run reset-datos`.
 
 Hay registro, inicio y cierre de sesión, y página «Mi cuenta» (nombre, contraseña y eliminar cuenta). Para hacer la solicitud hay que entrar. Son cuentas **simuladas** para la demo: se guardan en el navegador, no en un servidor. La contraseña no se guarda, solo su hash. No uses una contraseña real.
 
+## Base de datos, login y despliegue
+
+La versión publicada puede usar Supabase (PostgreSQL) y entrar con Google. Cómo se configura: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 ## Estructura
 
 ```

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router'
 import './estilos/layout.css'
+import useUsuario from './hooks/useUsuario.js'
 import Cabecera from './componentes/estructura/Cabecera.jsx'
 import Pie from './componentes/estructura/Pie.jsx'
 import BarraMovil from './componentes/estructura/BarraMovil.jsx'
@@ -10,6 +11,7 @@ import Viviendas from './paginas/Viviendas.jsx'
 import Detalle from './paginas/Detalle.jsx'
 import Solicitud from './paginas/Solicitud.jsx'
 import MiSolicitud from './paginas/MiSolicitud.jsx'
+import AccesoGoogle from './paginas/AccesoGoogle.jsx'
 import Acceso from './paginas/Acceso.jsx'
 import Cuenta from './paginas/Cuenta.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
@@ -31,6 +33,7 @@ function useScrollAlNavegar() {
 }
 
 function App() {
+  const { conGoogle } = useUsuario()
   useScrollAlNavegar()
 
   return (
@@ -44,8 +47,8 @@ function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/viviendas" element={<Viviendas />} />
           <Route path="/viviendas/:id" element={<Detalle />} />
-          <Route path="/acceder" element={<Acceso key="acceder" modo="acceder" />} />
-          <Route path="/registro" element={<Acceso key="registro" modo="registro" />} />
+          <Route path="/acceder" element={conGoogle ? <AccesoGoogle /> : <Acceso key="acceder" modo="acceder" />} />
+          <Route path="/registro" element={conGoogle ? <AccesoGoogle /> : <Acceso key="registro" modo="registro" />} />
           <Route element={<RutaPrivada />}>
             <Route path="/solicitud" element={<Solicitud />} />
             <Route path="/mi-solicitud" element={<MiSolicitud />} />

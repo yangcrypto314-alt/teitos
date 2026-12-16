@@ -14,15 +14,19 @@ function FormularioNombre() {
   const [nombre, setNombre] = useState(usuario.nombre);
   const [error, setError] = useState(null);
   const [guardado, setGuardado] = useState(false);
+  const [guardando, setGuardando] = useState(false);
 
-  function guardar(e) {
+  async function guardar(e) {
     e.preventDefault();
     if (!nombre.trim()) return setError('Escribe tu nombre.');
+    setGuardando(true);
     try {
-      cambiarNombre(nombre);
+      await cambiarNombre(nombre);
       setGuardado(true);
     } catch (fallo) {
-      setError(fallo.message);
+      setError(`No se ha podido guardar. (${fallo.message})`);
+    } finally {
+      setGuardando(false);
     }
   }
 
@@ -44,7 +48,7 @@ function FormularioNombre() {
       />
       {guardado && <p className={styles.ok} role="status">✓ Nombre guardado.</p>}
       <div className={styles.botones}>
-        <Boton type="submit">Guardar nombre</Boton>
+        <Boton type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar nombre'}</Boton>
       </div>
     </form>
   );
@@ -115,17 +119,28 @@ function FormularioContrasena() {
 }
 
 export default function Cuenta() {
-  const { usuario, cerrarSesion, eliminarCuenta } = useUsuario();
+  const { usuario, conGoogle, cerrarSesion, eliminarCuenta } = useUsuario();
   const { estado } = useSolicitud();
   const [modalAbierto, setModalAbierto] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState(null);
+  const [errorSalir, setErrorSalir] = useState(null);
+
+  async function salir() {
+    setErrorSalir(null);
+    try {
+      await cerrarSesion();
+    } catch {
+      setErrorSalir('No se ha podido cerrar la sesión. Inténtalo de nuevo.');
+    }
+  }
 
   async function confirmarEliminar() {
     setEliminando(true);
     setError(null);
     try {
-      if (estado.solicitudId) {
+      if (estado.solicitudId && !conGoogle) {
+        // En Supabase la base de datos la borra sola (on delete cascade).
         // Con la cuenta se borra también su solicitud; si ya no existe (404), se sigue
         await retirarSolicitud(estado.solicitudId).catch((fallo) => {
           if (fallo.estado !== 404) throw fallo;
@@ -144,15 +159,17 @@ export default function Cuenta() {
       <p className={styles.entrada}>Gestiona tu cuenta y consulta tu solicitud.</p>
       <div className={`${styles.panel} ${styles.botones}`}>
         <Boton to="/mi-solicitud">Ver mi solicitud</Boton>
-        <Boton variante="secundario" onClick={cerrarSesion}>Cerrar sesión</Boton>
+        <Boton variante="secundario" onClick={salir}>Cerrar sesión</Boton>
       </div>
 
+      {errorSalir && <MensajeError>{errorSalir}</MensajeError>}
+
       <FormularioNombre />
-      <FormularioContrasena />
+      {!conGoogle && <FormularioContrasena />}
 
       <div className={styles.panel}>
         <h2>Eliminar cuenta</h2>
-        <p>Se borrarán tu cuenta y tu solicitud de este navegador.</p>
+        <p>Se borrarán tu cuenta en Queisiños y tu solicitud.{conGoogle && ' Tu cuenta de Google no cambia.'}</p>
         <Boton variante="peligro" onClick={() => setModalAbierto(true)}>Eliminar mi cuenta</Boton>
       </div>
 

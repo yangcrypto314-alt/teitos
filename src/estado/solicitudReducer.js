@@ -65,6 +65,13 @@ export function solicitudReducer(estado, accion) {
     case 'enviada':
       return { ...estadoInicial, solicitudId: accion.id };
 
+    // Lo que dice el servidor manda; si no hay solicitud, se conserva lo que se estaba preparando
+    case 'sincronizada':
+      if (accion.id === estado.solicitudId) return estado;
+      return accion.id
+        ? { ...estadoInicial, solicitudId: accion.id }
+        : { ...estado, solicitudId: null };
+
     case 'vaciar':
       return estadoInicial;
 

@@ -1,9 +1,9 @@
-# Publica la web en GitHub Pages cada vez que se sube algo a master o main
+# Publica la web en GitHub Pages cada vez que se sube algo a main
 name: Desplegar en GitHub Pages
 
 on:
   push:
-    branches: [master, main]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:

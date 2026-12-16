@@ -55,3 +55,27 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.google {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #747775;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-weight: 700;
+}
+
+.google:hover:not(:disabled) {
+  background: var(--color-fondo);
+  color: #1f1f1f;
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}

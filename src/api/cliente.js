@@ -1,12 +1,17 @@
 import { pedirSinServidor } from './sinServidor.js';
+import { pedirSupabase } from './conSupabase.js';
+import { supabase } from './supabase.js';
 
 // La URL del servidor se escribe SOLO aquí.
 export const API_URL = 'http://localhost:3001';
 
 // Todas las peticiones de la aplicación pasan por esta función.
-// En local (npm start) van a json-server; en la web publicada no hay servidor,
-// así que se resuelven en el navegador (ver sinServidor.js).
+// Con Supabase configurado van a su base de datos. Si no: en local (npm start) a json-server
+// y en la web publicada se resuelven en el navegador (ver sinServidor.js).
 export async function pedir(ruta, opciones) {
+  if (supabase) {
+    return pedirSupabase(ruta, opciones);
+  }
   if (!import.meta.env.DEV) {
     return pedirSinServidor(ruta, opciones);
   }
