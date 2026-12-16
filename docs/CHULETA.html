@@ -125,6 +125,7 @@ const vacio = !cargando &amp;&amp; !error &amp;&amp; datos.length === 0;</pre>
 <h3>4.2 La función que hace todas las peticiones — <code>api/cliente.js</code></h3>
 <pre>export const API_URL = 'http://localhost:3001';
 export async function pedir(ruta, opciones) {
+  if (!import.meta.env.DEV) return pedirSinServidor(ruta, opciones);  // web publicada
   const respuesta = await fetch(`${API_URL}${ruta}`, opciones);
   if (!respuesta.ok) { const error = new Error(`Error ${respuesta.status} al pedir ${ruta}`); error.estado = respuesta.status; throw error; }
   if (respuesta.status === 204) return null;
@@ -262,7 +263,7 @@ LETRAS_DNI[numero % 23] === letra  // 'TRWAGMYFPDXBNJZSQVHLCKE'   ejemplo válid
 <p class="q">¿Responsive?</p><p class="a">Media queries a 900, 760 y 560 px; grid con <code>minmax</code>; menú hamburguesa y barra inferior en móvil. Sin scroll horizontal a 390 px.</p>
 <p class="q">¿CSS Modules por qué?</p><p class="a">Clases locales a cada componente: no chocan nombres. Lo pide el enunciado (sin Bootstrap/Tailwind).</p>
 <p class="q">¿Relación Figma ↔ código?</p><p class="a">Mismos nombres de variables (<code>--color-primario</code>) y un componente React por componente de Figma con sus variantes como props (<code>Boton variante</code>, <code>Estado tipo</code>).</p>
-<p class="q">¿Qué hace la versión publicada sin servidor?</p><p class="a">Carga la interfaz; las peticiones fallan y muestra el estado de error con Reintentar. Para datos, <code>npm start</code> en local.</p>
+<p class="q">¿Qué hace la versión publicada sin servidor?</p><p class="a">Funciona con datos: <code>api/sinServidor.js</code> lee <code>db.original.json</code>, incluido en la web, y guarda las solicitudes en <code>localStorage</code>. Si la descarga falla, muestra el estado de error con Reintentar.</p>
 <p class="q">¿Cómo se publica?</p><p class="a">GitHub Actions: build con base <code>/teitos/</code>, copia index.html a 404.html (para que funcionen las rutas al recargar) y lo sube a Pages.</p>
 <p class="q">¿Medida de rendimiento?</p><p class="a">Descarga de viviendas ≈ 42 ms (564 KB); filtrar+ordenar &lt; 2 ms; JS 97 KB gzip; imágenes <code>loading="lazy"</code>.</p>
 <p class="q">¿Por qué la variable «activo» en los hooks?</p><p class="a">Si cambio de página antes de que llegue la respuesta, no actualizo un componente desmontado (y StrictMode ejecuta el efecto dos veces).</p>

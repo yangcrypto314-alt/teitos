@@ -2,7 +2,7 @@
 
 Portal de alquiler público asequible: convocatorias, buscador de viviendas con filtros y solicitud por pasos. Proyecto de aula de PMDM hecho con React + Vite y una API local con json-server.
 
-- Web publicada: https://yangcrypto314-alt.github.io/teitos/ (sin servidor de datos muestra el estado de error; para ver datos, arráncala en local)
+- Web publicada: https://yangcrypto314-alt.github.io/teitos/ (con datos: las viviendas van incluidas en la web y las solicitudes se guardan en el navegador de cada persona)
 - Memoria: [docs/memoria.pdf](docs/memoria.pdf)
 - Figma: https://www.figma.com/design/fAQzOazrPtt3sOzp9CJDiR · prototipo: https://www.figma.com/proto/fAQzOazrPtt3sOzp9CJDiR?node-id=1-1026&starting-point-node-id=1%3A1026 · PDF: [docs/figma/Teitos-diseno-figma.pdf](docs/figma/Teitos-diseno-figma.pdf)
 

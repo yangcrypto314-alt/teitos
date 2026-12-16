@@ -125,4 +125,8 @@ Otros: `Logo` (dos tejados + el nombre; `tono="claro"` u `"oscuro"`), `Cabecera`
 
 ## 10. Sin servidor (versión publicada)
 
-Si la web se publica sin json-server, cada petición falla y la app muestra el estado de **error** con «Reintentar» en lugar de quedarse en blanco.
+La web publicada no tiene json-server. `pedir()` comprueba `import.meta.env.DEV`: en local llama a la API y en la versión publicada usa `api/sinServidor.js`, que responde igual que json-server:
+
+- Las viviendas y convocatorias se leen de `db.original.json`, incluido en la web.
+- Las solicitudes se crean, modifican y retiran en `localStorage`: solo las ve quien las hace, en su navegador.
+- Si la descarga falla, se muestra el estado de **error** con «Reintentar»; si no se puede guardar la solicitud, sale un aviso en la ventana de envío.

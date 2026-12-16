@@ -3,12 +3,22 @@
 // y las solicitudes se guardan en el navegador (localStorage) de cada persona.
 // Imita las respuestas de json-server para que el resto de la app no note la diferencia.
 
+// Con «?url» Vite copia el fichero a la web y nos da su dirección, para pedirlo con fetch.
+import urlDatos from '../../db.original.json?url';
+
 const CLAVE_SOLICITUDES = 'teitos-solicitudes';
 
 let datosIniciales;
 async function cargarDatos() {
   if (!datosIniciales) {
-    datosIniciales = (await import('../../db.original.json')).default;
+    const respuesta = await fetch(urlDatos);
+    if (!respuesta.ok) {
+      const error = new Error(`Error ${respuesta.status} al pedir los datos`);
+      // Si falta el fichero es un fallo de la web, no «esa vivienda no existe» (404)
+      error.estado = 500;
+      throw error;
+    }
+    datosIniciales = await respuesta.json();
   }
   return datosIniciales;
 }
@@ -25,7 +35,8 @@ function guardarSolicitudes(lista) {
   try {
     localStorage.setItem(CLAVE_SOLICITUDES, JSON.stringify(lista));
   } catch {
-    // Sin almacenamiento (modo privado): la solicitud solo dura esta visita.
+    // Si no se puede guardar hay que avisar: nunca decir «enviada» sin haberla guardado.
+    throw new Error('el navegador no permite guardar datos');
   }
 }
 

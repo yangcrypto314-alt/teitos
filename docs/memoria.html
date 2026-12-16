@@ -53,7 +53,7 @@
   <tr><td>Teclado, foco visible, no solo color, 390 px</td><td class="ok">Hecho</td><td>Anillo de foco, «Saltar al contenido», iconos + texto en los estados. Sin scroll horizontal a 390 px (comprobado en todas las rutas).</td></tr>
   <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code>.</td></tr>
   <tr><td>Filtros en la URL compartible</td><td class="ok">Hecho</td><td><code>useSearchParams</code>: <code>/viviendas?provincia=Lugo&amp;personas=2&amp;ingresos=24000</code>.</td></tr>
-  <tr><td>Datos en la versión publicada</td><td class="no">No</td><td>Sin servidor no hay datos (ver apartado 7). No se ha montado una API en la nube.</td></tr>
+  <tr><td>Datos en la versión publicada</td><td class="ok">Hecho</td><td>Los datos van incluidos en la web y las solicitudes se guardan en el navegador (ver apartado 7). No se ha montado una API en la nube.</td></tr>
   <tr><td>Arrastrar para ordenar preferencias</td><td class="no">No</td><td>Se ordena con botones Subir/Bajar, que además se pueden usar con el teclado.</td></tr>
 </table>
 
@@ -124,11 +124,11 @@ npm start            # web en http://localhost:5173 y API en http://localhost:30
 <p><b>Conclusión:</b> filtrar en el cliente cuesta menos de 2 ms, menos que un fotograma (16 ms), así que los filtros responden al momento mientras se escribe. Lo que más pesa es la descarga de las 1.200 viviendas, que se hace una sola vez al entrar al buscador. Además, el filtrado va dentro de <code>useMemo</code> y solo se recalcula cuando cambian los datos o los filtros. Las ilustraciones usan <code>loading="lazy"</code> y solo se descargan las 12 de la página visible.</p>
 
 <h2>7. La versión publicada sin el servidor de datos</h2>
-<p>La web se publica en GitHub Pages con un workflow que compila con la ruta base del repositorio y copia <code>index.html</code> a <code>404.html</code>, para que funcionen las URL de React Router al recargar. GitHub Pages solo sirve ficheros estáticos y no puede ejecutar json-server, y la URL de la API apunta a <code>localhost:3001</code>. Por eso:</p>
+<p>La web se publica en GitHub Pages con un workflow que compila con la ruta base del repositorio y copia <code>index.html</code> a <code>404.html</code>, para que funcionen las URL de React Router al recargar. GitHub Pages solo sirve ficheros estáticos y no puede ejecutar json-server, y la URL de la API apunta a <code>localhost:3001</code>. Por eso, en la versión publicada <code>pedir()</code> usa <code>api/sinServidor.js</code>, que imita las respuestas de json-server:</p>
 <ul>
-  <li>La interfaz carga entera: cabecera, portada, buscador, navegación, la página 404 y el formulario.</li>
-  <li>Cada petición falla y se muestra el <b>estado de error</b> con «Reintentar», nunca una pantalla en blanco.</li>
-  <li>Para verla con datos hay que clonar el repositorio y arrancarla en local con <code>npm start</code>.</li>
+  <li>Las viviendas y convocatorias se leen de <code>db.original.json</code>, que se publica con la web.</li>
+  <li>Las solicitudes se crean, consultan, modifican y retiran en <code>localStorage</code>: solo existen en el navegador de quien las hace.</li>
+  <li>Si la descarga de datos falla, se muestra el <b>estado de error</b> con «Reintentar», nunca una pantalla en blanco.</li>
   <li>La selección y el borrador siguen guardándose en <code>localStorage</code>.</li>
 </ul>
 
