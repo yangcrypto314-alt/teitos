@@ -14,6 +14,7 @@ import MiSolicitud from './paginas/MiSolicitud.jsx'
 import AccesoGoogle from './paginas/AccesoGoogle.jsx'
 import Acceso from './paginas/Acceso.jsx'
 import Cuenta from './paginas/Cuenta.jsx'
+import Privacidad from './paginas/Privacidad.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
 
 // Al cambiar de página se sube arriba; si la URL lleva #ancla, se baja hasta ella
@@ -54,6 +55,7 @@ function App() {
             <Route path="/mi-solicitud" element={<MiSolicitud />} />
             <Route path="/cuenta" element={<Cuenta />} />
           </Route>
+          <Route path="/privacidad" element={<Privacidad />} />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>

@@ -1,0 +1,18 @@
+.texto {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 32px 0 48px;
+}
+
+.texto h2 {
+  margin: 28px 0 8px;
+  font-size: 1.25rem;
+}
+
+.texto ul {
+  padding-left: 1.25rem;
+}
+
+.texto li {
+  margin-bottom: 8px;
+}

@@ -126,20 +126,27 @@ Otros: `Logo` (dos tejados + el nombre; `tono="claro"` u `"oscuro"`), `Cabecera`
 | Convocatoria **26-6-MAD** (todo adjudicado) | Tarjeta «Libres: Todas adjudicadas» y sin botón Consultar. |
 | `id` texto vs `convocatoriaId` número | Se compara con `String()` antes. |
 
-## 10. Sin servidor (versión publicada)
+## 10. Base de datos (versión publicada)
 
-La web publicada no tiene json-server. `pedir()` comprueba `import.meta.env.DEV`: en local llama a la API y en la versión publicada usa `api/sinServidor.js`, que responde igual que json-server:
+`pedir()` (`api/cliente.js`) es el único sitio que sabe de dónde salen los datos. Los hooks y las páginas no cambian:
 
-- Las viviendas y convocatorias se leen de `db.original.json`, incluido en la web.
-- Las solicitudes se crean, modifican y retiran en `localStorage`: solo las ve quien las hace, en su navegador.
-- Si la descarga falla, se muestra el estado de **error** con «Reintentar»; si no se puede guardar la solicitud, sale un aviso en la ventana de envío.
+- **En local** (`npm start`): json-server, como pide el enunciado.
+- **Publicada**: Supabase (PostgreSQL) con `api/conSupabase.js`. Se activa con `.env.production`, que solo lleva valores públicos.
+- **Publicada sin Supabase configurado**: `api/sinServidor.js` lee `db.original.json` y guarda las solicitudes en `localStorage`.
 
+Las reglas están en la base de datos (`supabase/1-esquema.sql`), no solo en React:
+
+- **RLS**: las viviendas las lee cualquiera; cada solicitud, solo su dueño.
+- **Un trigger** revisa la solicitud: viviendas de la misma convocatoria, libres, 3 como máximo y con el plazo abierto.
+- **Una solicitud por persona** (`unique` en `usuarioId`).
+
+Si falla la descarga, se muestra el estado de **error** con «Reintentar».
 
 ## 11. Cuentas de usuario
 
-- **Son simuladas**: `api/cuentas.js` las guarda en `localStorage`, así que solo existen en ese navegador. No es seguridad real: eso exige un servidor que compruebe la sesión.
-- **Contraseña**: no se guarda nunca; se guarda su hash (PBKDF2, 100.000 iteraciones) con una sal distinta por usuario.
-- **`RutaPrivada`** protege `/solicitud`, `/mi-solicitud` y `/cuenta`: sin sesión manda a `/acceder` y, al entrar, vuelve a la página que se quería abrir.
+- **Publicada**: se entra con Google mediante Supabase Auth (`api/cuentasGoogle.js`). La web nunca ve la contraseña. Al volver de Google se llega a `/acceder` y de ahí a la página que se quería abrir.
+- **En local**: cuentas simuladas (`api/cuentas.js`) en `localStorage`. De la contraseña solo se guarda su hash (PBKDF2) con sal. No es seguridad real.
+- **`RutaPrivada`** protege `/solicitud`, `/mi-solicitud` y `/cuenta`.
 - **Invitado → usuario**: las viviendas elegidas antes de entrar pasan a la cuenta.
-- **Datos separados**: `SolicitudProvider` usa `key={usuario.id}`, y al cambiar de usuario React empieza de cero.
-- **Errores**: correo repetido, contraseña débil, contraseñas distintas y acceso incorrecto (sin decir cuál de los dos datos falla).
+- **Datos separados**: `SolicitudProvider` usa `key={usuario.id}`, y al cambiar de usuario React empieza de cero. Con Supabase, al entrar se busca la solicitud en el servidor, así que se ve desde cualquier dispositivo.
+- **Eliminar la cuenta** borra también la solicitud (`eliminar_mi_cuenta` en la base de datos).

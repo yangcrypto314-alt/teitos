@@ -51,10 +51,10 @@
   <tr><td>useState, useReducer, Context y localStorage</td><td class="ok">Hecho</td><td><code>SolicitudProvider</code>: la selección y el borrador sobreviven a la recarga.</td></tr>
   <tr><td>CSS Modules y variables con nombres de Figma</td><td class="ok">Hecho</td><td><code>estilos/variables.css</code> con los 8 roles. Sin librerías de estilos.</td></tr>
   <tr><td>Teclado, foco visible, no solo color, 390 px</td><td class="ok">Hecho</td><td>Anillo de foco, «Saltar al contenido», iconos + texto en los estados. Sin scroll horizontal a 390 px (comprobado en todas las rutas).</td></tr>
-  <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code> y copia en Vercel (<code>vercel.json</code>), subida a mano.</td></tr>
+  <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code> y copia en Vercel (<code>vercel.json</code>).</td></tr>
   <tr><td>Filtros en la URL compartible</td><td class="ok">Hecho</td><td><code>useSearchParams</code>: <code>/viviendas?provincia=Lugo&amp;personas=2&amp;ingresos=24000</code>.</td></tr>
   <tr><td>Datos en la versión publicada</td><td class="ok">Hecho</td><td>Los datos van incluidos en la web y las solicitudes se guardan en el navegador (ver apartado 7). No se ha montado una API en la nube.</td></tr>
-  <tr><td>Gestión de usuarios (simulada)</td><td class="ok">Hecho</td><td>Registro, acceso, cierre de sesión, cambio de nombre y contraseña, y eliminar cuenta. Las cuentas viven en el navegador (ver apartado 8).</td></tr>
+  <tr><td>Gestión de usuarios y base de datos</td><td class="ok">Hecho</td><td>Acceso con Google, cierre de sesión, cambio de nombre y eliminar cuenta, con Supabase (PostgreSQL). En local, cuentas simuladas (ver apartado 8).</td></tr>
   <tr><td>Arrastrar para ordenar preferencias</td><td class="no">No</td><td>Se ordena con botones Subir/Bajar, que además se pueden usar con el teclado.</td></tr>
 </table>
 
@@ -124,22 +124,24 @@ npm start            # web en http://localhost:5173 y API en http://localhost:30
 </table>
 <p><b>Conclusión:</b> filtrar en el cliente cuesta menos de 2 ms, menos que un fotograma (16 ms), así que los filtros responden al momento mientras se escribe. Lo que más pesa es la descarga de las 1.200 viviendas, que se hace una sola vez al entrar al buscador. Además, el filtrado va dentro de <code>useMemo</code> y solo se recalcula cuando cambian los datos o los filtros. Las ilustraciones usan <code>loading="lazy"</code> y solo se descargan las 12 de la página visible.</p>
 
-<h2>7. La versión publicada sin el servidor de datos</h2>
-<p>La web se publica en GitHub Pages con un workflow que compila con la ruta base del repositorio y copia <code>index.html</code> a <code>404.html</code>, para que funcionen las URL de React Router al recargar. En Vercel, <code>vercel.json</code> redirige todas las rutas a <code>index.html</code>. En los dos sitios solo se publican ficheros estáticos, sin json-server, y la URL de la API apunta a <code>localhost:3001</code>. Por eso, en la versión publicada <code>pedir()</code> usa <code>api/sinServidor.js</code>, que imita las respuestas de json-server:</p>
+<h2>7. La versión publicada y la base de datos</h2>
+<p>La web se publica en Vercel y en GitHub Pages. Como ahí no hay json-server, los datos están en <b>Supabase</b> (PostgreSQL). <code>pedir()</code>, en <code>api/cliente.js</code>, elige el origen: json-server en local y Supabase en la versión publicada. Las páginas y los hooks son los mismos.</p>
 <ul>
-  <li>Las viviendas y convocatorias se leen de <code>db.original.json</code>, que se publica con la web.</li>
-  <li>Las solicitudes se crean, consultan, modifican y retiran en <code>localStorage</code>: solo existen en el navegador de quien las hace.</li>
-  <li>Si la descarga de datos falla, se muestra el <b>estado de error</b> con «Reintentar», nunca una pantalla en blanco.</li>
-  <li>La selección y el borrador siguen guardándose en <code>localStorage</code>.</li>
+  <li>Tres tablas: <code>convocatorias</code> (16), <code>viviendas</code> (1.200) y <code>solicitudes</code>.</li>
+  <li><b>RLS</b> (permisos por fila): las viviendas las lee cualquiera; cada solicitud, solo su dueño.</li>
+  <li>Un <i>trigger</i> vuelve a comprobar las reglas: misma convocatoria, viviendas libres, 3 como máximo y plazo abierto.</li>
+  <li>La clave que lleva la web es pública; la secreta no está en el código.</li>
+  <li>Si la descarga falla, se muestra el <b>estado de error</b> con «Reintentar».</li>
 </ul>
+<p>Se trabaja en la rama <code>dev</code> y, cuando funciona, se pasa a <code>main</code>, que es la que se publica.</p>
 
 <h2>8. Gestión de usuarios</h2>
-<p>Para hacer una solicitud hay que tener cuenta. Las cuentas son <b>simuladas</b>: <code>api/cuentas.js</code> las guarda en <code>localStorage</code>, porque el proyecto no tiene servidor propio. Sirven para la demostración, pero no dan seguridad real: eso exige un servidor que compruebe la sesión.</p>
+<p>Para hacer una solicitud hay que entrar. En la versión publicada se entra <b>con Google</b> (Supabase Auth): la web recibe el nombre, el correo y la foto, nunca la contraseña.</p>
 <ul>
-  <li>La contraseña no se guarda: solo su hash (PBKDF2) con una sal distinta por usuario.</li>
   <li><code>RutaPrivada</code> protege <code>/solicitud</code>, <code>/mi-solicitud</code> y <code>/cuenta</code>. Al entrar se vuelve a la página que se quería abrir.</li>
-  <li>Cada usuario tiene su selección, su borrador y su solicitud. Lo elegido antes de entrar pasa a su cuenta.</li>
-  <li>Las cuentas no pasan de un dispositivo a otro y no hay recuperación de contraseña ni administrador.</li>
+  <li>Cada usuario tiene una solicitud y la ve desde cualquier dispositivo. Lo elegido antes de entrar pasa a su cuenta.</li>
+  <li>Al eliminar la cuenta se borra también la solicitud. La página <code>/privacidad</code> lo explica.</li>
+  <li>En local (<code>npm start</code>) las cuentas son simuladas y viven en el navegador, para trabajar sin internet.</li>
 </ul>
 
 </body>

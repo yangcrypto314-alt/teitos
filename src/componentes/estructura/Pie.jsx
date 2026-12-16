@@ -15,6 +15,7 @@ function Pie() {
           <Link to="/#convocatorias">Convocatorias</Link>
           <Link to="/#como-funciona">Cómo funciona</Link>
           <Link to="/mi-solicitud">Mi solicitud</Link>
+          <Link to="/privacidad">Privacidad</Link>
         </nav>
       </div>
       <p className="footer-aviso">

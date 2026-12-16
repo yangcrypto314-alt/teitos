@@ -18,7 +18,8 @@ Navegador ──► Vercel (la web de React)
 2. Crea un **ID de cliente de OAuth** de tipo «Aplicación web» con este URI de redirección:
    `https://ID-DEL-PROYECTO.supabase.co/auth/v1/callback`
 3. En Supabase → **Authentication → Sign In / Providers → Google**, actívalo y pega el ID y el secreto de cliente.
-4. En Supabase → **Authentication → URL Configuration**:
+4. En Google → **Público**, pulsa **Publicar app**; si no, solo entran los usuarios de prueba. Pide la página de inicio y la de privacidad (`/privacidad`).
+5. En Supabase → **Authentication → URL Configuration**:
    - Site URL: `https://teitos-nu.vercel.app`
    - Redirect URLs: `https://teitos-nu.vercel.app/acceder` y `https://yangcrypto314-alt.github.io/teitos/acceder`
 
