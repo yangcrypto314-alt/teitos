@@ -31,7 +31,7 @@
 <div class="portada">
   <h1>Queisiños</h1>
   <p class="sub">Memoria del Proyecto 1 · PMDM · Portal de alquiler asequible (SPA en React)</p>
-  <p class="sub">Autor/a: <b>Yang</b> · Repositorio: <b>github.com/yangcrypto314-alt/teitos</b> · Web publicada: <b>yangcrypto314-alt.github.io/teitos</b> · Figma: <b>figma.com/design/fAQzOazrPtt3sOzp9CJDiR</b></p>
+  <p class="sub">Autor/a: <b>Yang</b> · Repositorio: <b>github.com/yangcrypto314-alt/teitos</b> · Web publicada: <b>teitos-nu.vercel.app</b> y <b>yangcrypto314-alt.github.io/teitos</b> · Figma: <b>figma.com/design/fAQzOazrPtt3sOzp9CJDiR</b></p>
 </div>
 
 <h2>1. Qué está hecho y qué no</h2>
@@ -51,7 +51,7 @@
   <tr><td>useState, useReducer, Context y localStorage</td><td class="ok">Hecho</td><td><code>SolicitudProvider</code>: la selección y el borrador sobreviven a la recarga.</td></tr>
   <tr><td>CSS Modules y variables con nombres de Figma</td><td class="ok">Hecho</td><td><code>estilos/variables.css</code> con los 8 roles. Sin librerías de estilos.</td></tr>
   <tr><td>Teclado, foco visible, no solo color, 390 px</td><td class="ok">Hecho</td><td>Anillo de foco, «Saltar al contenido», iconos + texto en los estados. Sin scroll horizontal a 390 px (comprobado en todas las rutas).</td></tr>
-  <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code>.</td></tr>
+  <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code> y copia en Vercel (<code>vercel.json</code>), subida a mano.</td></tr>
   <tr><td>Filtros en la URL compartible</td><td class="ok">Hecho</td><td><code>useSearchParams</code>: <code>/viviendas?provincia=Lugo&amp;personas=2&amp;ingresos=24000</code>.</td></tr>
   <tr><td>Datos en la versión publicada</td><td class="ok">Hecho</td><td>Los datos van incluidos en la web y las solicitudes se guardan en el navegador (ver apartado 7). No se ha montado una API en la nube.</td></tr>
   <tr><td>Arrastrar para ordenar preferencias</td><td class="no">No</td><td>Se ordena con botones Subir/Bajar, que además se pueden usar con el teclado.</td></tr>
@@ -124,7 +124,7 @@ npm start            # web en http://localhost:5173 y API en http://localhost:30
 <p><b>Conclusión:</b> filtrar en el cliente cuesta menos de 2 ms, menos que un fotograma (16 ms), así que los filtros responden al momento mientras se escribe. Lo que más pesa es la descarga de las 1.200 viviendas, que se hace una sola vez al entrar al buscador. Además, el filtrado va dentro de <code>useMemo</code> y solo se recalcula cuando cambian los datos o los filtros. Las ilustraciones usan <code>loading="lazy"</code> y solo se descargan las 12 de la página visible.</p>
 
 <h2>7. La versión publicada sin el servidor de datos</h2>
-<p>La web se publica en GitHub Pages con un workflow que compila con la ruta base del repositorio y copia <code>index.html</code> a <code>404.html</code>, para que funcionen las URL de React Router al recargar. GitHub Pages solo sirve ficheros estáticos y no puede ejecutar json-server, y la URL de la API apunta a <code>localhost:3001</code>. Por eso, en la versión publicada <code>pedir()</code> usa <code>api/sinServidor.js</code>, que imita las respuestas de json-server:</p>
+<p>La web se publica en GitHub Pages con un workflow que compila con la ruta base del repositorio y copia <code>index.html</code> a <code>404.html</code>, para que funcionen las URL de React Router al recargar. En Vercel, <code>vercel.json</code> redirige todas las rutas a <code>index.html</code>. En los dos sitios solo se publican ficheros estáticos, sin json-server, y la URL de la API apunta a <code>localhost:3001</code>. Por eso, en la versión publicada <code>pedir()</code> usa <code>api/sinServidor.js</code>, que imita las respuestas de json-server:</p>
 <ul>
   <li>Las viviendas y convocatorias se leen de <code>db.original.json</code>, que se publica con la web.</li>
   <li>Las solicitudes se crean, consultan, modifican y retiran en <code>localStorage</code>: solo existen en el navegador de quien las hace.</li>
