@@ -4,11 +4,14 @@ import './estilos/layout.css'
 import Cabecera from './componentes/estructura/Cabecera.jsx'
 import Pie from './componentes/estructura/Pie.jsx'
 import BarraMovil from './componentes/estructura/BarraMovil.jsx'
+import RutaPrivada from './componentes/estructura/RutaPrivada.jsx'
 import Inicio from './paginas/Inicio.jsx'
 import Viviendas from './paginas/Viviendas.jsx'
 import Detalle from './paginas/Detalle.jsx'
 import Solicitud from './paginas/Solicitud.jsx'
 import MiSolicitud from './paginas/MiSolicitud.jsx'
+import Acceso from './paginas/Acceso.jsx'
+import Cuenta from './paginas/Cuenta.jsx'
 import NoEncontrada from './paginas/NoEncontrada.jsx'
 
 // Al cambiar de página se sube arriba; si la URL lleva #ancla, se baja hasta ella
@@ -41,8 +44,13 @@ function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/viviendas" element={<Viviendas />} />
           <Route path="/viviendas/:id" element={<Detalle />} />
-          <Route path="/solicitud" element={<Solicitud />} />
-          <Route path="/mi-solicitud" element={<MiSolicitud />} />
+          <Route path="/acceder" element={<Acceso key="acceder" modo="acceder" />} />
+          <Route path="/registro" element={<Acceso key="registro" modo="registro" />} />
+          <Route element={<RutaPrivada />}>
+            <Route path="/solicitud" element={<Solicitud />} />
+            <Route path="/mi-solicitud" element={<MiSolicitud />} />
+            <Route path="/cuenta" element={<Cuenta />} />
+          </Route>
           <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>

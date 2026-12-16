@@ -38,6 +38,10 @@ Para dejar los datos como al principio (sin solicitudes): `npm run reset-datos`.
 | `npm run build` | Genera la versión de producción en `dist/` |
 | `npm run lint` | Revisa el código con oxlint |
 
+## Cuentas de usuario
+
+Hay registro, inicio y cierre de sesión, y página «Mi cuenta» (nombre, contraseña y eliminar cuenta). Para hacer la solicitud hay que entrar. Son cuentas **simuladas** para la demo: se guardan en el navegador, no en un servidor. La contraseña no se guarda, solo su hash. No uses una contraseña real.
+
 ## Estructura
 
 ```
@@ -49,9 +53,9 @@ src/
     inicio/               Portada y TarjetaConvocatoria
     viviendas/            TarjetaVivienda y Filtros
     solicitud/            Pasos del formulario y EditarSolicitud
-  paginas/                Una por ruta: Inicio, Viviendas, Detalle, Solicitud, MiSolicitud, NoEncontrada
-  hooks/                  useViviendas, useConvocatorias, useVivienda, useMiSolicitud, useSolicitud
-  estado/                 Estado global de la solicitud (Context + useReducer + localStorage)
+  paginas/                Una por ruta: Inicio, Viviendas, Detalle, Solicitud, MiSolicitud, Acceso, Cuenta, NoEncontrada
+  hooks/                  useViviendas, useConvocatorias, useVivienda, useMiSolicitud, useSolicitud, useUsuario
+  estado/                 Estado global de la solicitud y del usuario (Context + useReducer + localStorage)
   reglas/                 acceso.js: la regla de acceso por ingresos (IPREM)
   utilidades/             Formatos, normalizar texto y validaciones
   estilos/                Variables CSS (mismos nombres que en Figma), base, global y layout

@@ -20,6 +20,45 @@ export function validarDocumento(valor) {
   return null;
 }
 
+// Devuelve el texto del error, o null si el correo es correcto
+export function validarEmail(valor) {
+  const email = valor.trim();
+  if (!email) return 'Escribe tu correo electrónico.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return 'El correo no es válido. Ejemplo: nombre@correo.es';
+  }
+  return null;
+}
+
+export function validarContrasena(valor) {
+  if (!valor) return 'Escribe una contraseña.';
+  if (valor.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+  if (!/\p{L}/u.test(valor) || !/\d/.test(valor)) {
+    return 'La contraseña debe tener alguna letra y algún número.';
+  }
+  return null;
+}
+
+export function validarRegistro({ nombre, email, contrasena, repetida }) {
+  const e = {};
+  if (!nombre.trim()) e.nombre = 'Escribe tu nombre.';
+  const errorEmail = validarEmail(email);
+  if (errorEmail) e.email = errorEmail;
+  const errorContrasena = validarContrasena(contrasena);
+  if (errorContrasena) e.contrasena = errorContrasena;
+  if (!repetida) e.repetida = 'Repite la contraseña.';
+  else if (repetida !== contrasena) e.repetida = 'Las contraseñas no coinciden.';
+  return e;
+}
+
+export function validarAcceso({ email, contrasena }) {
+  const e = {};
+  const errorEmail = validarEmail(email);
+  if (errorEmail) e.email = errorEmail;
+  if (!contrasena) e.contrasena = 'Escribe tu contraseña.';
+  return e;
+}
+
 // Devuelve un objeto { campo: 'mensaje' } solo con los campos que tienen error
 export function validarTodo(borrador, seleccion) {
   const e = {};
@@ -30,12 +69,8 @@ export function validarTodo(borrador, seleccion) {
   const errorDocumento = validarDocumento(borrador.documento);
   if (errorDocumento) e.documento = errorDocumento;
 
-  const email = borrador.email.trim();
-  if (!email) {
-    e.email = 'Escribe tu correo electrónico.';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    e.email = 'El correo no es válido. Ejemplo: nombre@correo.es';
-  }
+  const errorEmail = validarEmail(borrador.email);
+  if (errorEmail) e.email = errorEmail;
 
   const telefono = borrador.telefono.replace(/\s/g, '');
   if (!telefono) {

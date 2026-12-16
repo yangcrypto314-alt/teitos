@@ -6,6 +6,7 @@ import PasoDatos from '../componentes/solicitud/PasoDatos.jsx';
 import PasoHogar from '../componentes/solicitud/PasoHogar.jsx';
 import PasoRevision from '../componentes/solicitud/PasoRevision.jsx';
 import useSolicitud from '../hooks/useSolicitud.js';
+import useUsuario from '../hooks/useUsuario.js';
 import { crearSolicitud } from '../api/solicitudes.js';
 import { MAX_PREFERENCIAS } from '../estado/solicitudReducer.js';
 import { validarTodo } from '../utilidades/validaciones.js';
@@ -24,6 +25,7 @@ const CAMPOS_POR_PASO = {
 export default function Solicitud() {
   const { estado, dispatch } = useSolicitud();
   const { seleccion, borrador, paso, solicitudId } = estado;
+  const { usuario } = useUsuario();
   const [tocados, setTocados] = useState({});
   const [modalAbierto, setModalAbierto] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -105,6 +107,7 @@ export default function Solicitud() {
     setErrorEnvio(null);
     try {
       const creada = await crearSolicitud({
+        usuarioId: usuario.id,
         convocatoriaId: seleccion[0].convocatoriaId,
         viviendas: seleccion.map((v) => v.id), // en orden de preferencia
         solicitante: {

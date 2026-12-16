@@ -45,6 +45,7 @@
 <ol>
   <li>Abrir terminal en la carpeta del proyecto → <code>npm install</code> (si es otro PC) → <code>npm run reset-datos</code> → <code>npm start</code>.</li>
   <li>Comprobar <code>http://localhost:5173</code> (web) y <code>http://localhost:3001/viviendas</code> (API).</li>
+  <li>Crear una <b>cuenta de prueba</b> en el navegador de la demo (la solicitud pide iniciar sesión).</li>
   <li>Tener abiertos en VS Code: <code>reglas/acceso.js</code>, <code>paginas/Viviendas.jsx</code>, <code>hooks/useViviendas.js</code>, <code>estado/solicitudReducer.js</code>, <code>api/cliente.js</code>.</li>
   <li>Pestañas del navegador: la web, Figma (prototipo) y GitHub.</li>
   <li>Si algo se rompe en directo: <b>Ctrl+Z</b> en VS Code y guardar; Vite recarga solo. Si la API se queda rara: parar (Ctrl+C), <code>npm run reset-datos</code>, <code>npm start</code>.</li>
@@ -73,7 +74,7 @@ Solicitud: paginas/Solicitud.jsx ──dispatch──► estado/solicitudReducer
 <h2>3 · Qué hace cada fichero</h2>
 <table>
 <tr><th style="width:30%">Fichero</th><th>Qué hace (y lo importante dentro)</th></tr>
-<tr><td><code>main.jsx</code></td><td>Punto de entrada. Monta <code>&lt;App/&gt;</code> dentro de <code>BrowserRouter</code> (rutas sin recargar; <code>basename</code> para GitHub Pages) y de <code>SolicitudProvider</code> (Context global). Importa los CSS globales.</td></tr>
+<tr><td><code>main.jsx</code></td><td>Punto de entrada. Monta <code>&lt;App/&gt;</code> dentro de <code>BrowserRouter</code> (rutas sin recargar; <code>basename</code> para GitHub Pages) y de <code>UsuarioProvider</code> y <code>SolicitudProvider</code> (Context globales). Importa los CSS globales.</td></tr>
 <tr><td><code>App.jsx</code></td><td>Cabecera, <code>&lt;Routes&gt;</code> con las 6 rutas, Pie y BarraMovil. Enlace «Saltar al contenido». <code>useScrollAlNavegar</code>: sube arriba al cambiar de página o baja a un <code>#ancla</code>.</td></tr>
 <tr><td><code>api/cliente.js</code></td><td><b>Única</b> URL del servidor (<code>API_URL</code>). <code>pedir(ruta, opciones)</code>: hace <code>fetch</code>, si <code>!respuesta.ok</code> lanza un Error con <code>error.estado = status</code>; si es 204 devuelve null; si no, <code>respuesta.json()</code>.</td></tr>
 <tr><td><code>api/viviendas.js</code>, <code>convocatorias.js</code></td><td><code>getViviendas()</code>, <code>getVivienda(id)</code>, <code>getConvocatorias()</code>, <code>getConvocatoria(id)</code>. <code>encodeURIComponent</code> por seguridad en la URL.</td></tr>
@@ -85,7 +86,10 @@ Solicitud: paginas/Solicitud.jsx ──dispatch──► estado/solicitudReducer
 <tr><td><code>hooks/useSolicitud.js</code></td><td>Atajo para leer el Context: <code>useContext(SolicitudContext)</code>. Si se usa fuera del Provider, lanza error.</td></tr>
 <tr><td><code>estado/solicitudContext.js</code></td><td><code>createContext(null)</code>: crea el «canal» global.</td></tr>
 <tr><td><code>estado/solicitudReducer.js</code></td><td><code>estadoInicial</code> (seleccion, borrador, paso, solicitudId), <code>MAX_PREFERENCIAS = 3</code>, <code>motivoRechazo()</code> y el reducer con acciones <code>anadir, quitar, mover, campo, paso, enviada, vaciar</code>.</td></tr>
-<tr><td><code>estado/SolicitudProvider.jsx</code></td><td><code>useReducer(reducer, undefined, cargarEstado)</code>: arranca leyendo localStorage. Un <code>useEffect</code> guarda el estado cada vez que cambia. <code>useMemo</code> para no recrear el value.</td></tr>
+<tr><td><code>estado/SolicitudProvider.jsx</code></td><td><code>useReducer(reducer, usuario, cargarEstado)</code>: arranca leyendo localStorage. Con <code>key={usuario.id}</code> cada usuario tiene su estado. Un <code>useEffect</code> guarda el estado cada vez que cambia. <code>useMemo</code> para no recrear el value.</td></tr>
+<tr><td><code>estado/UsuarioProvider.jsx</code></td><td>Context con el usuario que ha entrado y las acciones <code>registrar, iniciarSesion, cerrarSesion, cambiarNombre, cambiarContrasena, eliminarCuenta</code>. Las guarda <code>api/cuentas.js</code>.</td></tr>
+<tr><td><code>estado/almacenSolicitud.js</code></td><td>Lee y guarda la solicitud de cada usuario en localStorage. Pasa lo elegido como invitado a la cuenta al entrar.</td></tr>
+<tr><td><code>RutaPrivada.jsx</code></td><td>Sin sesión, <code>&lt;Navigate to="/acceder"&gt;</code>; con sesión, <code>&lt;Outlet /&gt;</code>.</td></tr>
 <tr><td><code>reglas/acceso.js</code></td><td>La regla del IPREM: <code>ponderacion</code>, <code>rangoIngresos</code>, <code>cumpleIngresos</code>, <code>rentaMaxima</code>, <code>puedeAcceder</code>.</td></tr>
 <tr><td><code>utilidades/texto.js</code></td><td><code>normalizar()</code>: <code>normalize('NFD')</code> separa la tilde de la letra y el regex <code>[\u0300-\u036f]</code> la borra; luego <code>toLowerCase()</code>. «Coruña» → «coruna».</td></tr>
 <tr><td><code>utilidades/formato.js</code></td><td><code>formatearFecha</code> (2026-09-21 → 21/09/2026), <code>formatearRenta</code>, <code>formatearPlanta</code> (0 → «Planta baja», 4 → «4.ª planta»), <code>textoAccesibilidad</code> (null → «Sin dato»), <code>hoyISO</code> (fecha local).</td></tr>
@@ -95,6 +99,8 @@ Solicitud: paginas/Solicitud.jsx ──dispatch──► estado/solicitudReducer
 <tr><td><code>paginas/Detalle.jsx</code></td><td>Ficha. <code>useParams()</code> saca el <code>id</code>. Botón añadir solo si no está adjudicada y la convocatoria está <code>abierta</code>; si no se puede, muestra <code>motivoRechazo</code>.</td></tr>
 <tr><td><code>paginas/Solicitud.jsx</code></td><td>4 pasos (Preferencias, Datos, Hogar, Revisión). <code>CAMPOS_POR_PASO</code> decide qué se valida al pulsar Siguiente. Modal → <code>crearSolicitud</code> → <code>dispatch({tipo:'enviada'})</code>.</td></tr>
 <tr><td><code>paginas/MiSolicitud.jsx</code></td><td>Muestra la solicitud. <code>abierta = convocatoria?.estado === 'abierta'</code>: solo entonces enseña Modificar (<code>EditarSolicitud</code>, PUT) y Retirar (Modal, DELETE).</td></tr>
+<tr><td><code>paginas/Acceso.jsx</code></td><td>Entrar (<code>/acceder</code>) y crear cuenta (<code>/registro</code>) según la prop <code>modo</code>.</td></tr>
+<tr><td><code>paginas/Cuenta.jsx</code></td><td>Cambiar nombre o contraseña, cerrar sesión y eliminar la cuenta.</td></tr>
 <tr><td><code>paginas/NoEncontrada.jsx</code></td><td>404 (ruta <code>*</code>).</td></tr>
 <tr><td><code>componentes/…</code></td><td>Subcarpetas: <b>comunes/</b> (Boton, CampoTexto, Estado, Logo, MensajeError, Modal, Paginacion), <b>estructura/</b> (Cabecera, Pie, BarraMovil), <b>inicio/</b> (Portada, TarjetaConvocatoria), <b>viviendas/</b> (TarjetaVivienda, Filtros), <b>solicitud/</b> (pasos y EditarSolicitud).<br><code>Cabecera</code> (menú hamburguesa, <code>aria-expanded</code>), <code>Pie</code>, <code>BarraMovil</code>, <code>Portada</code> (formulario → <code>navigate</code>), <code>Filtros</code>, <code>TarjetaVivienda</code>, <code>TarjetaConvocatoria</code>, <code>Paginacion</code>, <code>Estado</code>, <code>Boton</code>, <code>MensajeError</code>, <code>CampoTexto</code>, <code>Modal</code>, <code>PasoDatos</code>, <code>PasoHogar</code>, <code>PasoRevision</code>, <code>EditarSolicitud</code>.</td></tr>
 <tr><td><code>estilos/variables.css</code></td><td>Variables CSS con los nombres de Figma: <code>--color-fondo</code>, <code>--color-primario</code>… y <code>--espacio-1…6</code>.</td></tr>
@@ -171,9 +177,9 @@ case 'enviada': return { ...estadoInicial, solicitudId: accion.id };   // limpia
 <p>Un reducer es una función pura <code>(estado, accion) → nuevo estado</code>. <b>Nunca</b> modifica el estado: crea copias con <code>...</code> (spread). Se llama con <code>dispatch({ tipo: 'anadir', vivienda })</code>. <code>motivoRechazo</code> impide repetir, pasar de 3 o mezclar convocatorias.</p>
 
 <h3>4.6 localStorage — <code>estado/SolicitudProvider.jsx</code></h3>
-<pre>const [estado, dispatch] = useReducer(solicitudReducer, undefined, cargarEstado);  // 3.er arg: estado inicial "perezoso"
-useEffect(() =&gt; { localStorage.setItem('teitos-solicitud', JSON.stringify(estado)); }, [estado]);</pre>
-<p><code>cargarEstado</code> lee <code>localStorage.getItem</code> y hace <code>JSON.parse</code> dentro de un <code>try/catch</code> (por si está bloqueado o corrupto).</p>
+<pre>const [estado, dispatch] = useReducer(solicitudReducer, usuario, cargarEstado);  // 3.er arg: estado inicial "perezoso"
+useEffect(() =&gt; { guardarEstado(usuarioId, estado); }, [usuarioId, estado]);</pre>
+<p><code>guardarEstado</code> y <code>leerEstado</code> están en <code>almacenSolicitud.js</code>. <code>leerEstado</code> usa <code>localStorage.getItem</code> y hace <code>JSON.parse</code> dentro de un <code>try/catch</code> (por si está bloqueado o corrupto).</p>
 
 <h3>4.7 Validación del DNI — <code>utilidades/validaciones.js</code></h3>
 <pre>/^([XYZ]|\d)(\d{7})([A-Z])$/     // NIE empieza por X/Y/Z (→ 0/1/2); DNI 8 cifras; + letra
@@ -250,7 +256,8 @@ LETRAS_DNI[numero % 23] === letra  // 'TRWAGMYFPDXBNJZSQVHLCKE'   ejemplo válid
 <p class="q">¿Por qué useReducer y no useState?</p><p class="a">El estado de la solicitud tiene muchas acciones; el reducer las centraliza y es fácil de probar.</p>
 <p class="q">¿Por qué Context?</p><p class="a">Varias páginas usan la solicitud (Detalle añade, Solicitud la rellena, BarraMovil cuenta). Sin Context pasaría props por todo.</p>
 <p class="q">¿Cómo sobrevive a F5?</p><p class="a">El Provider guarda el estado en localStorage en un useEffect y lo lee al arrancar (<code>cargarEstado</code>).</p>
-<p class="q">¿Qué guardas en localStorage?</p><p class="a">Selección, borrador, paso actual y el id de la solicitud enviada (clave <code>teitos-solicitud</code>).</p>
+<p class="q">¿Qué guardas en localStorage?</p><p class="a">Selección, borrador, paso actual y el id de la solicitud enviada (clave <code>teitos-solicitud-ID</code>, una por usuario), las cuentas (<code>teitos-usuarios</code>) y la sesión (<code>teitos-sesion</code>).</p>
+<p class="q">¿El login es seguro?</p><p class="a">Es una simulación para la demo: las cuentas están en localStorage y quien controla el navegador puede cambiarlas. No guardo la contraseña, solo su hash PBKDF2 con sal. En producción lo comprobaría un servidor.</p>
 <p class="q">¿Por qué máximo 3 viviendas de una convocatoria?</p><p class="a">Una solicitud es para una convocatoria. <code>MAX_PREFERENCIAS</code> y <code>motivoRechazo()</code>.</p>
 <p class="q">¿Cómo ordenas las preferencias?</p><p class="a">Acción <code>mover</code> con desplazamiento -1/+1: intercambio las posiciones i y j en una copia del array.</p>
 <p class="q">¿Validación al vuelo y al enviar?</p><p class="a">Al vuelo: error visible cuando el campo está «tocado». Al pulsar Siguiente/Enviar: marco todos como tocados y no avanzo.</p>
@@ -267,7 +274,7 @@ LETRAS_DNI[numero % 23] === letra  // 'TRWAGMYFPDXBNJZSQVHLCKE'   ejemplo válid
 <p class="q">¿Cómo se publica?</p><p class="a">GitHub Actions: build con base <code>/teitos/</code>, copia index.html a 404.html (para que funcionen las rutas al recargar) y lo sube a Pages.</p>
 <p class="q">¿Medida de rendimiento?</p><p class="a">Descarga de viviendas ≈ 42 ms (564 KB); filtrar+ordenar &lt; 2 ms; JS 97 KB gzip; imágenes <code>loading="lazy"</code>.</p>
 <p class="q">¿Por qué la variable «activo» en los hooks?</p><p class="a">Si cambio de página antes de que llegue la respuesta, no actualizo un componente desmontado (y StrictMode ejecuta el efecto dos veces).</p>
-<p class="q">¿Qué haría con más tiempo?</p><p class="a">Paginación en el servidor (<code>_page</code>), arrastrar para ordenar, tests, login real y API desplegada.</p>
+<p class="q">¿Qué haría con más tiempo?</p><p class="a">Paginación en el servidor (<code>_page</code>), arrastrar para ordenar, tests, cuentas en un servidor y API desplegada.</p>
 <p class="q">¿Por qué el error 404 en /viviendas/99999?</p><p class="a"><code>pedir</code> lanza error con <code>estado 404</code>; Detalle lo detecta y muestra «La vivienda no existe».</p>
 <p class="q">¿Qué es key y por qué?</p><p class="a">Id único en listas; React lo usa para saber qué elemento cambió. Uso <code>v.id</code>, nunca el índice si la lista se reordena.</p>
 </div>

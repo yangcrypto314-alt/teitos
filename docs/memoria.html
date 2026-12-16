@@ -41,7 +41,7 @@
   <tr><td><code>db.original.json</code> intacto y <code>npm run reset-datos</code></td><td class="ok">Hecho</td><td><code>reset-datos.cjs</code> copia el original sobre <code>db.json</code> y añade <code>solicitudes: []</code>, porque si no existe el primer POST da 404.</td></tr>
   <tr><td><code>npm start</code> arranca web y servidor</td><td class="ok">Hecho</td><td>Con <code>concurrently</code>: Vite (5173) + json-server (3001).</td></tr>
   <tr><td>URL del servidor una sola vez en <code>api/</code></td><td class="ok">Hecho</td><td><code>api/cliente.js</code> con la función <code>pedir()</code>. Ningún componente hace <code>fetch</code>.</td></tr>
-  <tr><td>Rutas (React Router 7)</td><td class="ok">Hecho</td><td><code>/</code>, <code>/viviendas</code>, <code>/viviendas/:id</code>, <code>/solicitud</code>, <code>/mi-solicitud</code> y la 404 (<code>*</code>).</td></tr>
+  <tr><td>Rutas (React Router 7)</td><td class="ok">Hecho</td><td><code>/</code>, <code>/viviendas</code>, <code>/viviendas/:id</code>, <code>/solicitud</code>, <code>/mi-solicitud</code>, <code>/acceder</code>, <code>/registro</code>, <code>/cuenta</code> y la 404 (<code>*</code>).</td></tr>
   <tr><td>Hooks propios con tres estados y <code>respuesta.ok</code></td><td class="ok">Hecho</td><td><code>useViviendas</code>, <code>useConvocatorias</code>, <code>useVivienda</code> y <code>useMiSolicitud</code>.</td></tr>
   <tr><td>Búsqueda sin mayúsculas, tildes ni eñes</td><td class="ok">Hecho</td><td><code>utilidades/texto.js → normalizar()</code> con <code>normalize('NFD')</code>.</td></tr>
   <tr><td>Orden, adjudicadas fuera, paginación</td><td class="ok">Hecho</td><td>Orden por renta y superficie. Las adjudicadas se filtran en el hook. Paginación numerada de 12 en 12.</td></tr>
@@ -54,6 +54,7 @@
   <tr><td><code>npm run build</code> y URL pública</td><td class="ok">Hecho</td><td>Build sin errores. Despliegue automático en GitHub Pages con <code>.github/workflows/deploy.yml</code> y copia en Vercel (<code>vercel.json</code>), subida a mano.</td></tr>
   <tr><td>Filtros en la URL compartible</td><td class="ok">Hecho</td><td><code>useSearchParams</code>: <code>/viviendas?provincia=Lugo&amp;personas=2&amp;ingresos=24000</code>.</td></tr>
   <tr><td>Datos en la versión publicada</td><td class="ok">Hecho</td><td>Los datos van incluidos en la web y las solicitudes se guardan en el navegador (ver apartado 7). No se ha montado una API en la nube.</td></tr>
+  <tr><td>Gestión de usuarios (simulada)</td><td class="ok">Hecho</td><td>Registro, acceso, cierre de sesión, cambio de nombre y contraseña, y eliminar cuenta. Las cuentas viven en el navegador (ver apartado 8).</td></tr>
   <tr><td>Arrastrar para ordenar preferencias</td><td class="no">No</td><td>Se ordena con botones Subir/Bajar, que además se pueden usar con el teclado.</td></tr>
 </table>
 
@@ -130,6 +131,15 @@ npm start            # web en http://localhost:5173 y API en http://localhost:30
   <li>Las solicitudes se crean, consultan, modifican y retiran en <code>localStorage</code>: solo existen en el navegador de quien las hace.</li>
   <li>Si la descarga de datos falla, se muestra el <b>estado de error</b> con «Reintentar», nunca una pantalla en blanco.</li>
   <li>La selección y el borrador siguen guardándose en <code>localStorage</code>.</li>
+</ul>
+
+<h2>8. Gestión de usuarios</h2>
+<p>Para hacer una solicitud hay que tener cuenta. Las cuentas son <b>simuladas</b>: <code>api/cuentas.js</code> las guarda en <code>localStorage</code>, porque el proyecto no tiene servidor propio. Sirven para la demostración, pero no dan seguridad real: eso exige un servidor que compruebe la sesión.</p>
+<ul>
+  <li>La contraseña no se guarda: solo su hash (PBKDF2) con una sal distinta por usuario.</li>
+  <li><code>RutaPrivada</code> protege <code>/solicitud</code>, <code>/mi-solicitud</code> y <code>/cuenta</code>. Al entrar se vuelve a la página que se quería abrir.</li>
+  <li>Cada usuario tiene su selección, su borrador y su solicitud. Lo elegido antes de entrar pasa a su cuenta.</li>
+  <li>Las cuentas no pasan de un dispositivo a otro y no hay recuperación de contraseña ni administrador.</li>
 </ul>
 
 </body>

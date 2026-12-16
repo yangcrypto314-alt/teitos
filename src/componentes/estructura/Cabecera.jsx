@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import Logo from '../comunes/Logo.jsx';
+import useUsuario from '../../hooks/useUsuario.js';
 import styles from './Cabecera.module.css';
 
 function Cabecera() {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const { usuario } = useUsuario();
 
   return (
     <header className={`${styles.cabecera} cabecera`}>
@@ -31,8 +33,8 @@ function Cabecera() {
           <Link to="/#convocatorias" onClick={() => setMenuAbierto(false)}>Convocatorias</Link>
           <Link to="/#como-funciona" onClick={() => setMenuAbierto(false)}>Cómo funciona</Link>
           <NavLink to="/mi-solicitud" onClick={() => setMenuAbierto(false)}>Mi solicitud</NavLink>
-          <Link className={styles.acceder} to="/mi-solicitud" onClick={() => setMenuAbierto(false)}>
-            Acceder
+          <Link className={styles.acceder} to={usuario ? '/cuenta' : '/acceder'} onClick={() => setMenuAbierto(false)}>
+            {usuario ? 'Mi cuenta' : 'Acceder'}
           </Link>
         </nav>
       </div>

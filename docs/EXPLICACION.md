@@ -37,6 +37,8 @@ db.json → json-server (puerto 3001) → api/ → hooks/ → paginas/ → compo
 | `/viviendas/:id` | `Detalle` | Ficha de la vivienda y botón para añadirla a la solicitud. |
 | `/solicitud` | `Solicitud` | Formulario en 4 pasos + modal de confirmación + POST. |
 | `/mi-solicitud` | `MiSolicitud` | Ver, modificar (PUT) o retirar (DELETE) mientras el plazo siga abierto. |
+| `/acceder` y `/registro` | `Acceso` | Iniciar sesión o crear cuenta. |
+| `/cuenta` | `Cuenta` | Cambiar nombre o contraseña, cerrar sesión y eliminar la cuenta. |
 | `*` | `NoEncontrada` | Página 404. |
 
 `App.jsx` además tiene `useScrollAlNavegar`: al cambiar de página sube arriba, y si la URL lleva `#convocatorias` baja hasta esa sección.
@@ -71,7 +73,8 @@ Ejemplo: 2 personas y 30.000 € → rango 19.320 € – 72.450 € ✓ → ren
 
 - `solicitudReducer.js`: un `useReducer` con acciones `anadir`, `quitar`, `mover`, `campo`, `paso`, `enviada`, `vaciar`.
 - `motivoRechazo()`: no deja añadir más de 3 viviendas, ni repetidas, ni de convocatorias distintas.
-- `SolicitudProvider.jsx`: guarda el estado en `localStorage` cada vez que cambia y lo recupera al recargar → **la selección y el borrador sobreviven a F5**.
+- `SolicitudProvider.jsx`: guarda el estado en `localStorage` cada vez que cambia y lo recupera al recargar → **la selección y el borrador sobreviven a F5**. Cada usuario tiene su propia clave (`almacenSolicitud.js`).
+- `UsuarioProvider.jsx`: quién ha iniciado sesión y las acciones sobre su cuenta (ver apartado 11).
 
 ## 6. Componentes (`src/componentes`) = componentes de Figma
 
@@ -130,3 +133,13 @@ La web publicada no tiene json-server. `pedir()` comprueba `import.meta.env.DEV`
 - Las viviendas y convocatorias se leen de `db.original.json`, incluido en la web.
 - Las solicitudes se crean, modifican y retiran en `localStorage`: solo las ve quien las hace, en su navegador.
 - Si la descarga falla, se muestra el estado de **error** con «Reintentar»; si no se puede guardar la solicitud, sale un aviso en la ventana de envío.
+
+
+## 11. Cuentas de usuario
+
+- **Son simuladas**: `api/cuentas.js` las guarda en `localStorage`, así que solo existen en ese navegador. No es seguridad real: eso exige un servidor que compruebe la sesión.
+- **Contraseña**: no se guarda nunca; se guarda su hash (PBKDF2, 100.000 iteraciones) con una sal distinta por usuario.
+- **`RutaPrivada`** protege `/solicitud`, `/mi-solicitud` y `/cuenta`: sin sesión manda a `/acceder` y, al entrar, vuelve a la página que se quería abrir.
+- **Invitado → usuario**: las viviendas elegidas antes de entrar pasan a la cuenta.
+- **Datos separados**: `SolicitudProvider` usa `key={usuario.id}`, y al cambiar de usuario React empieza de cero.
+- **Errores**: correo repetido, contraseña débil, contraseñas distintas y acceso incorrecto (sin decir cuál de los dos datos falla).
