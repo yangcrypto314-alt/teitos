@@ -29,8 +29,8 @@ Vercel da gratis `teitos-nu.vercel.app`. Para un dominio propio hay que comprarl
 
 ## 4. Ramas
 
-- `main`: lo que está publicado. No se trabaja directamente en ella.
-- `dev`: donde se hacen y se prueban los cambios. Cuando funcionan, se fusiona en `main` y se publica.
+- `main`: lo que está publicado. Vercel y GitHub Pages se actualizan solos con cada cambio. No se trabaja directamente en ella.
+- `dev`: donde se hacen y se prueban los cambios. Vercel crea una vista previa. Cuando funcionan, se fusiona en `main` y se publica.
 
 ## Sin Supabase configurado
 

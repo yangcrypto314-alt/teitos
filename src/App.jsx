@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router'
+import { Navigate, Routes, Route, useLocation } from 'react-router'
 import './estilos/layout.css'
 import useUsuario from './hooks/useUsuario.js'
 import Cabecera from './componentes/estructura/Cabecera.jsx'
@@ -37,6 +37,10 @@ function App() {
   const { conGoogle } = useUsuario()
   useScrollAlNavegar()
 
+  // Si el acceso con Google caduca, Supabase vuelve al inicio con «error»: se lleva a /acceder, que lo explica
+  const { search, hash } = useLocation()
+  const accesoFallido = conGoogle && new URLSearchParams(search).has('error')
+
   return (
     <>
       <a className="saltar" href="#contenido">
@@ -45,7 +49,7 @@ function App() {
       <Cabecera />
       <main id="contenido" className="contenedor" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<Inicio />} />
+          <Route path="/" element={accesoFallido ? <Navigate to={{ pathname: '/acceder', search, hash }} replace /> : <Inicio />} />
           <Route path="/viviendas" element={<Viviendas />} />
           <Route path="/viviendas/:id" element={<Detalle />} />
           <Route path="/acceder" element={conGoogle ? <AccesoGoogle /> : <Acceso key="acceder" modo="acceder" />} />
