@@ -2,21 +2,21 @@
 insert into public.convocatorias
 select * from json_populate_recordset(null::public.convocatorias, $datos$
 [{"id":1,"codigo":"26-6-PON","provincia":"Pontevedra","estado":"resuelta","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":79,"rentaDesde":180},
-{"id":2,"codigo":"26-7-PON","provincia":"Pontevedra","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":71,"rentaDesde":190},
+{"id":2,"codigo":"26-7-PON","provincia":"Pontevedra","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":71,"rentaDesde":190},
 {"id":3,"codigo":"26-6-COR","provincia":"A Coruña","estado":"resuelta","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":77,"rentaDesde":210},
-{"id":4,"codigo":"26-7-COR","provincia":"A Coruña","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":64,"rentaDesde":200},
+{"id":4,"codigo":"26-7-COR","provincia":"A Coruña","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":64,"rentaDesde":200},
 {"id":5,"codigo":"26-6-LUG","provincia":"Lugo","estado":"resuelta","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":84,"rentaDesde":160},
-{"id":6,"codigo":"26-7-LUG","provincia":"Lugo","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":79,"rentaDesde":140},
+{"id":6,"codigo":"26-7-LUG","provincia":"Lugo","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":79,"rentaDesde":140},
 {"id":7,"codigo":"26-6-OUR","provincia":"Ourense","estado":"cerrada","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":72,"rentaDesde":150},
-{"id":8,"codigo":"26-7-OUR","provincia":"Ourense","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":76,"rentaDesde":140},
+{"id":8,"codigo":"26-7-OUR","provincia":"Ourense","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":76,"rentaDesde":140},
 {"id":9,"codigo":"26-6-MAD","provincia":"Madrid","estado":"resuelta","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":79,"rentaDesde":null},
-{"id":10,"codigo":"26-7-MAD","provincia":"Madrid","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":77,"rentaDesde":270},
+{"id":10,"codigo":"26-7-MAD","provincia":"Madrid","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":77,"rentaDesde":270},
 {"id":11,"codigo":"26-6-BCN","provincia":"Barcelona","estado":"resuelta","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":77,"rentaDesde":280},
-{"id":12,"codigo":"26-7-BCN","provincia":"Barcelona","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":79,"rentaDesde":280},
+{"id":12,"codigo":"26-7-BCN","provincia":"Barcelona","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":79,"rentaDesde":280},
 {"id":13,"codigo":"26-6-SEV","provincia":"Sevilla","estado":"cerrada","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":63,"rentaDesde":200},
-{"id":14,"codigo":"26-7-SEV","provincia":"Sevilla","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":78,"rentaDesde":220},
+{"id":14,"codigo":"26-7-SEV","provincia":"Sevilla","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":78,"rentaDesde":220},
 {"id":15,"codigo":"26-6-VAL","provincia":"Valencia","estado":"cerrada","fechaApertura":"2026-08-01","fechaCierre":"2026-08-29","sorteo":"2026-09-12","unidades":80,"rentaDesde":200},
-{"id":16,"codigo":"26-7-VAL","provincia":"Valencia","estado":"abierta","fechaApertura":"2026-09-01","fechaCierre":"2026-09-21","sorteo":null,"unidades":65,"rentaDesde":190}]
+{"id":16,"codigo":"26-7-VAL","provincia":"Valencia","estado":"abierta","fechaApertura":"2026-12-01","fechaCierre":"2027-01-31","sorteo":null,"unidades":65,"rentaDesde":190}]
 $datos$);
 
 insert into public.viviendas
